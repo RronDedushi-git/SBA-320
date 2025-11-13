@@ -1,18 +1,33 @@
+/* Google Fonts */
+@import url("https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Michroma&family=Special+Gothic+Expanded+One&display=swap");
+
+/* Theme variables */
+:root {
+  --font-main: "Lato", sans-serif;
+  --font-logo: "Michroma", sans-serif;
+  --font-alt: "Special Gothic Expanded One", sans-serif;
+
+  --color-bg: #111;
+  --color-text: #fff;
+  --color-subtext: #aaa;
+  --color-accent: gold;
+}
+
+/* Global reset */
 body,
 html {
   margin: 0;
   padding: 0;
-  background-color: #111;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-main);
 }
 
 .App {
   min-height: 100vh;
-  background-color: #111;
-  color: #fff;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  font-family: sans-serif;
-  margin: 0;
-  padding: 0;
+  text-align: center;
 }
