@@ -2,49 +2,58 @@ import { useContext } from "react";
 import { SparkContext } from "../context/SparkContext";
 
 export default function RhymesList() {
-  const { state } = useContext(SparkContext);
-  const { word, rhymes } = state;
+  const { state, fetchRhymes, fetchRelated, dispatch } =
+    useContext(SparkContext);
+
+  const { word, rhymes, related, mode } = state;
 
   if (!word) return null;
 
-  if (rhymes.length === 0) {
-    return (
-      <p style={{ textAlign: "center", marginTop: "2rem", color: "#aaa" }}>
-        No rhymes found.
-      </p>
-    );
-  }
+  const wordsToShow = mode === "rhyme" ? rhymes : related;
 
   return (
     <div style={{ textAlign: "center", marginTop: "2rem" }}>
-      <h2
-        style={{
-          fontFamily: "var(--font-logo)",
-          fontSize: "1.6rem",
-          color: "#fff",
-          marginBottom: "1.4rem",
-          letterSpacing: "1px",
-        }}
-      >
-        Rhymes with “{word}”
-      </h2>
+      <h3 style={{ fontFamily: "var(--font-logo)" }}>
+        {mode === "rhyme"
+          ? `Rhymes with “${word}”`
+          : `Words related to “${word}”`}
+      </h3>
 
-      <ul
-        style={{
-          listStyle: "none",
-          padding: 0,
-          columns: 3,
-          columnGap: "20px",
-          maxWidth: "700px",
-          margin: "0 auto",
-        }}
-      >
-        {rhymes.map((item, index) => (
-          <li key={index} style={{ margin: "0.3rem 0" }}>
+      <ul style={{ listStyle: "none", padding: 0 }}>
+        {wordsToShow.slice(0, 60).map((item, i) => (
+          <li
+            key={i}
+            style={{
+              margin: "4px 0",
+              textDecoration: "underline",
+              cursor: "pointer",
+            }}
+          >
             {item.word}
           </li>
         ))}
       </ul>
+
+      {/* TOGGLE BUTTON */}
+      <button
+        onClick={() => {
+          const newMode = mode === "rhyme" ? "related" : "rhyme";
+          dispatch({ type: "SET_MODE", payload: newMode });
+
+          if (newMode === "related") fetchRelated(word);
+          if (newMode === "rhyme") fetchRhymes(word);
+        }}
+        style={{
+          marginTop: "1rem",
+          background: "none",
+          border: "1px solid #fff",
+          color: "#fff",
+          padding: "8px 14px",
+          cursor: "pointer",
+        }}
+      >
+        {mode === "rhyme" ? "Show Related Words" : "Show Rhymes"}
+      </button>
     </div>
   );
 }
