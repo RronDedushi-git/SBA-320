@@ -3,13 +3,16 @@ import { SparkContext } from "../context/SparkContext";
 
 export default function SearchBar() {
   const [input, setInput] = useState("");
-  const { dispatch } = useContext(SparkContext);
+  const { dispatch, fetchRhymes } = useContext(SparkContext);
 
   function handleSubmit(e) {
     e.preventDefault();
     if (input.trim() === "") return;
 
-    dispatch({ type: "SET_WORD", payload: input.trim() });
+    const cleaned = input.trim();
+
+    dispatch({ type: "SET_WORD", payload: cleaned });
+    fetchRhymes(cleaned);
   }
 
   return (

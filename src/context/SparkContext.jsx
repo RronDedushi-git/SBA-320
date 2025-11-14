@@ -13,6 +13,9 @@ function sparkReducer(state, action) {
     case "SET_WORD":
       return { ...state, word: action.payload };
 
+    case "SET_RHYMES":
+      return { ...state, rhymes: action.payload };
+
     default:
       return state;
   }
@@ -21,10 +24,19 @@ function sparkReducer(state, action) {
 export function SparkProvider({ children }) {
   const [state, dispatch] = useReducer(sparkReducer, initialState);
 
-  //   console.log("STATE:", state);
+  async function fetchRhymes(word) {
+    try {
+      const res = await fetch(`https://api.datamuse.com/words?rel_rhy=${word}`);
+      const data = await res.json();
+
+      dispatch({ type: "SET_RHYMES", payload: data });
+    } catch (err) {
+      console.error("Error fetching rhymes:", err);
+    }
+  }
 
   return (
-    <SparkContext.Provider value={{ state, dispatch }}>
+    <SparkContext.Provider value={{ state, dispatch, fetchRhymes }}>
       {children}
     </SparkContext.Provider>
   );
