@@ -7,12 +7,10 @@ export default function SearchBar() {
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (input.trim() === "") return;
+    if (!input.trim()) return;
 
-    const cleaned = input.trim();
-
-    dispatch({ type: "SET_WORD", payload: cleaned });
-    fetchRhymes(cleaned);
+    dispatch({ type: "SET_WORD", payload: input.trim() });
+    fetchRhymes(input.trim());
   }
 
   return (
@@ -24,7 +22,7 @@ export default function SearchBar() {
         onChange={(e) => setInput(e.target.value)}
         style={{
           padding: "0.6rem",
-          width: "200px",
+          width: "220px",
           borderRadius: "4px",
           border: "1px solid #333",
           background: "#000",
@@ -42,6 +40,7 @@ export default function SearchBar() {
           borderRadius: "4px",
           cursor: "pointer",
           fontWeight: "bold",
+          fontFamily: "var(--font-main)",
         }}
       >
         Inspire Me
