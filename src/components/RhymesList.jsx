@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, useRef } from "react";
 import { SparkContext } from "../context/SparkContext";
 
 function shuffle(arr) {
@@ -22,6 +22,8 @@ export default function RhymesList() {
   const [definition, setDefinition] = useState(null);
   const [loadingDef, setLoadingDef] = useState(false);
 
+  const defRef = useRef(null);
+
   function isValidDictionaryWord(w) {
     return /^[a-zA-Z]+$/.test(w);
   }
@@ -38,6 +40,11 @@ export default function RhymesList() {
         definition: "No standard dictionary definition found.",
         example: "",
       });
+
+      if (defRef.current) {
+        defRef.current.scrollIntoView({ behavior: "smooth" });
+      }
+
       setLoadingDef(false);
       return;
     }
@@ -63,19 +70,23 @@ export default function RhymesList() {
         setDefinition({
           word: w,
           part: "",
-          definition: "No standard dictionary definition found.",
+          definition: "No dictionary definition found.",
           example: "",
         });
       }
     } catch {
       setDefinition({
         word: w,
-        definition: "No standard dictionary definition found.",
+        definition: "No dictionary definition found.",
         example: "",
         part: "",
       });
     } finally {
       setLoadingDef(false);
+
+      if (defRef.current) {
+        defRef.current.scrollIntoView({ behavior: "smooth" });
+      }
     }
   }
 
@@ -86,7 +97,6 @@ export default function RhymesList() {
 
   if (!word) return null;
 
-  // NEW loading state (Commit 15)
   if (loading) {
     return (
       <p
@@ -102,7 +112,6 @@ export default function RhymesList() {
     );
   }
 
-  // empty-state message
   if (rhymes.length === 0) {
     return (
       <p
@@ -210,36 +219,54 @@ export default function RhymesList() {
 
       {selectedWord && (
         <div
+          ref={defRef}
           style={{
             marginTop: "2rem",
-            padding: "1rem",
-            border: "1px solid #333",
-            width: "60%",
+            padding: "1.2rem",
+            border: "1px solid #444",
+            width: "75%",
+            maxWidth: "900px",
             marginLeft: "auto",
             marginRight: "auto",
-            textAlign: "left",
-            background: "#1a1a1a",
+            background: "#111",
             borderRadius: "6px",
+            textAlign: "left",
+            color: "#eee",
+            boxShadow: "0px 0px 12px rgba(0,0,0,0.4)",
           }}
         >
           {loadingDef ? (
             <p>Loading meaning...</p>
           ) : definition ? (
             <>
-              <h4 style={{ marginBottom: "0.5rem" }}>
+              <h4 style={{ marginBottom: "0.5rem", fontSize: "1.1rem" }}>
                 {definition.word}{" "}
                 {definition.part && (
-                  <span style={{ color: "#aaa", fontSize: "0.9rem" }}>
+                  <span
+                    style={{
+                      color: "#aaa",
+                      fontSize: "0.9rem",
+                      marginLeft: "4px",
+                    }}
+                  >
                     ({definition.part})
                   </span>
                 )}
               </h4>
 
-              <p style={{ color: "#ddd" }}>{definition.definition}</p>
+              <p style={{ color: "#ddd", lineHeight: "1.5" }}>
+                {definition.definition}
+              </p>
 
               {definition.example && (
-                <p style={{ marginTop: "0.5rem", color: "#888" }}>
-                  <i>“{definition.example}”</i>
+                <p
+                  style={{
+                    marginTop: "0.5rem",
+                    color: "#888",
+                    fontStyle: "italic",
+                  }}
+                >
+                  “{definition.example}”
                 </p>
               )}
             </>
