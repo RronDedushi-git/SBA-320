@@ -1,7 +1,6 @@
 /* Google Fonts */
 @import url("https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Michroma&family=Special+Gothic+Expanded+One&display=swap");
 
-
 :root {
   --font-main: "Lato", sans-serif;
   --font-logo: "Michroma", sans-serif;
@@ -12,7 +11,6 @@
   --color-subtext: #aaa;
   --color-accent: gold;
 }
-
 
 body,
 html {
@@ -32,4 +30,10 @@ html {
   text-align: center;
 }
 
-
+ul {
+  columns: 3;
+  column-gap: 20px;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0;
+}
