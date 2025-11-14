@@ -29,7 +29,16 @@ export default function RhymesList() {
         Rhymes with “{word}”
       </h2>
 
-      <ul style={{ listStyle: "none", padding: 0 }}>
+      <ul
+        style={{
+          listStyle: "none",
+          padding: 0,
+          columns: 3,
+          columnGap: "20px",
+          maxWidth: "700px",
+          margin: "0 auto",
+        }}
+      >
         {rhymes.map((item, index) => (
           <li key={index} style={{ margin: "0.3rem 0" }}>
             {item.word}
