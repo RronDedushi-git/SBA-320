@@ -1,4 +1,6 @@
 import "./App.css";
+import SearchBar from "./components/SearchBar";
+import RhymesList from "./components/RhymesList";
 
 function App() {
   return (
@@ -6,7 +8,7 @@ function App() {
       <h1
         style={{
           fontFamily: "var(--font-logo)",
-          letterSpacing: "2px",
+          letterSpacing: "1px",
         }}
       >
         SPARK <span style={{ color: "var(--color-accent)" }}>⚡</span>
@@ -22,6 +24,9 @@ function App() {
       >
         Find rhymes & related words to ignite your creativity.
       </p>
+
+      <SearchBar />
+      <RhymesList />
     </div>
   );
 }
