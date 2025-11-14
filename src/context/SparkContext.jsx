@@ -5,6 +5,7 @@ export const SparkContext = createContext();
 const initialState = {
   word: "",
   rhymes: [],
+  loading: false,
 };
 
 function sparkReducer(state, action) {
@@ -14,6 +15,9 @@ function sparkReducer(state, action) {
 
     case "SET_RHYMES":
       return { ...state, rhymes: action.payload };
+
+    case "SET_LOADING":
+      return { ...state, loading: action.payload };
 
     default:
       return state;
@@ -25,21 +29,31 @@ export function SparkProvider({ children }) {
 
   async function fetchRhymes(word) {
     try {
+      dispatch({ type: "SET_LOADING", payload: true });
+
       const res = await fetch(`https://api.datamuse.com/words?rel_rhy=${word}`);
       const data = await res.json();
+
       dispatch({ type: "SET_RHYMES", payload: data });
     } catch (err) {
       console.error("Error fetching rhymes:", err);
+    } finally {
+      dispatch({ type: "SET_LOADING", payload: false });
     }
   }
 
   async function fetchRelated(word) {
     try {
+      dispatch({ type: "SET_LOADING", payload: true });
+
       const res = await fetch(`https://api.datamuse.com/words?ml=${word}`);
       const data = await res.json();
+
       dispatch({ type: "SET_RHYMES", payload: data });
     } catch (err) {
       console.error("Error fetching related words:", err);
+    } finally {
+      dispatch({ type: "SET_LOADING", payload: false });
     }
   }
 

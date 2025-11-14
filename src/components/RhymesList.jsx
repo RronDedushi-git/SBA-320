@@ -12,7 +12,7 @@ function shuffle(arr) {
 
 export default function RhymesList() {
   const { state, fetchWords } = useContext(SparkContext);
-  const { rhymes, word } = state;
+  const { rhymes, word, loading } = state;
 
   const [mode, setMode] = useState("rhyme");
   const [count, setCount] = useState(40);
@@ -86,7 +86,23 @@ export default function RhymesList() {
 
   if (!word) return null;
 
-  // empty state message
+  // NEW loading state (Commit 15)
+  if (loading) {
+    return (
+      <p
+        style={{
+          textAlign: "center",
+          marginTop: "2rem",
+          color: "#aaa",
+          fontFamily: "var(--font-main)",
+        }}
+      >
+        Loading…
+      </p>
+    );
+  }
+
+  // empty-state message
   if (rhymes.length === 0) {
     return (
       <p
