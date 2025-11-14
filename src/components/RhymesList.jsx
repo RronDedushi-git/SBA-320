@@ -11,14 +11,13 @@ function shuffle(arr) {
 }
 
 export default function RhymesList() {
-  const { state, fetchRhymes, fetchRelated } = useContext(SparkContext);
+  const { state, fetchWords } = useContext(SparkContext);
   const { rhymes, word } = state;
 
   const [mode, setMode] = useState("rhyme");
   const [count, setCount] = useState(40);
   const [visible, setVisible] = useState([]);
 
-  // meaning state
   const [selectedWord, setSelectedWord] = useState("");
   const [definition, setDefinition] = useState(null);
   const [loadingDef, setLoadingDef] = useState(false);
@@ -87,7 +86,7 @@ export default function RhymesList() {
 
   if (!word) return null;
 
-  // NEW EMPTY STATE MESSAGE
+  // empty state message
   if (rhymes.length === 0) {
     return (
       <p
@@ -149,8 +148,7 @@ export default function RhymesList() {
           onClick={() => {
             const newMode = mode === "rhyme" ? "related" : "rhyme";
             setMode(newMode);
-            newMode === "rhyme" ? fetchRhymes(word) : fetchRelated(word);
-
+            fetchWords(word, newMode);
             setCount(40);
           }}
           style={{

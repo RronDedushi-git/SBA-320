@@ -43,9 +43,16 @@ export function SparkProvider({ children }) {
     }
   }
 
+  async function fetchWords(word, mode = "rhyme") {
+    if (mode === "related") {
+      return fetchRelated(word);
+    }
+    return fetchRhymes(word);
+  }
+
   return (
     <SparkContext.Provider
-      value={{ state, dispatch, fetchRhymes, fetchRelated }}
+      value={{ state, dispatch, fetchRhymes, fetchRelated, fetchWords }}
     >
       {children}
     </SparkContext.Provider>
