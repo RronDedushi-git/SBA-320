@@ -18,11 +18,12 @@ export default function RhymesList() {
   const [count, setCount] = useState(40);
   const [visible, setVisible] = useState([]);
 
+  // meaning state
   const [selectedWord, setSelectedWord] = useState("");
   const [definition, setDefinition] = useState(null);
   const [loadingDef, setLoadingDef] = useState(false);
 
-  function isValid(w) {
+  function isValidDictionaryWord(w) {
     return /^[a-zA-Z]+$/.test(w);
   }
 
@@ -31,7 +32,7 @@ export default function RhymesList() {
     setDefinition(null);
     setLoadingDef(true);
 
-    if (!isValid(w)) {
+    if (!isValidDictionaryWord(w)) {
       setDefinition({
         word: w,
         part: "",
@@ -47,14 +48,16 @@ export default function RhymesList() {
         `https://api.dictionaryapi.dev/api/v2/entries/en/${w}`
       );
       const data = await res.json();
+
       if (Array.isArray(data)) {
         const entry = data[0];
         const meaning = entry.meanings?.[0];
         const def = meaning?.definitions?.[0];
+
         setDefinition({
           word: entry.word,
           part: meaning?.partOfSpeech || "",
-          definition: def?.definition || "",
+          definition: def?.definition || "No dictionary definition found.",
           example: def?.example || "",
         });
       } else {
@@ -84,6 +87,22 @@ export default function RhymesList() {
 
   if (!word) return null;
 
+  // NEW EMPTY STATE MESSAGE
+  if (rhymes.length === 0) {
+    return (
+      <p
+        style={{
+          textAlign: "center",
+          marginTop: "2rem",
+          color: "#aaa",
+          fontFamily: "var(--font-main)",
+        }}
+      >
+        No results yet. Try a different word.
+      </p>
+    );
+  }
+
   return (
     <div style={{ textAlign: "center", marginTop: "2rem" }}>
       <h3 style={{ fontFamily: "var(--font-logo)", marginBottom: "1rem" }}>
@@ -92,16 +111,25 @@ export default function RhymesList() {
           : `Words related to “${word}”`}
       </h3>
 
-      <ul style={{ listStyle: "none", padding: 0 }}>
+      <ul
+        style={{
+          listStyle: "none",
+          padding: 0,
+          columns: 3,
+          columnGap: "20px",
+          maxWidth: "700px",
+          margin: "0 auto",
+        }}
+      >
         {visible.map((item, i) => (
           <li
-            key={i}
+            key={`${item.word}-${i}`}
             onClick={() => fetchDefinition(item.word)}
             style={{
               margin: "4px 0",
               cursor: "pointer",
               textDecoration: "underline",
-              transition: ".2s",
+              transition: "0.2s",
             }}
           >
             {item.word}
@@ -113,18 +141,17 @@ export default function RhymesList() {
         style={{
           marginTop: "1.2rem",
           display: "flex",
+          gap: 8,
           justifyContent: "center",
-          gap: 10,
         }}
       >
         <button
           onClick={() => {
             const newMode = mode === "rhyme" ? "related" : "rhyme";
             setMode(newMode);
-            setCount(40);
+            newMode === "rhyme" ? fetchRhymes(word) : fetchRelated(word);
 
-            if (newMode === "rhyme") fetchRhymes(word);
-            else fetchRelated(word);
+            setCount(40);
           }}
           style={{
             background: "none",
@@ -132,6 +159,7 @@ export default function RhymesList() {
             color: "#fff",
             padding: "6px 12px",
             cursor: "pointer",
+            fontFamily: "var(--font-main)",
           }}
         >
           {mode === "rhyme" ? "Show Related Words" : "Show Rhymes"}
@@ -145,6 +173,7 @@ export default function RhymesList() {
             color: "#fff",
             padding: "6px 12px",
             cursor: "pointer",
+            fontFamily: "var(--font-main)",
           }}
         >
           Refresh 🔁
@@ -158,6 +187,7 @@ export default function RhymesList() {
             color: "#fff",
             padding: "6px 12px",
             cursor: "pointer",
+            fontFamily: "var(--font-main)",
           }}
         >
           Show More +20
@@ -173,35 +203,33 @@ export default function RhymesList() {
             width: "60%",
             marginLeft: "auto",
             marginRight: "auto",
+            textAlign: "left",
             background: "#1a1a1a",
             borderRadius: "6px",
-            textAlign: "left",
           }}
         >
           {loadingDef ? (
             <p>Loading meaning...</p>
-          ) : (
-            definition && (
-              <>
-                <h4 style={{ marginBottom: ".5rem" }}>
-                  {definition.word}{" "}
-                  {definition.part && (
-                    <span style={{ color: "#aaa", fontSize: ".9rem" }}>
-                      ({definition.part})
-                    </span>
-                  )}
-                </h4>
-
-                <p style={{ color: "#ddd" }}>{definition.definition}</p>
-
-                {definition.example && (
-                  <p style={{ color: "#888", marginTop: ".5rem" }}>
-                    <i>“{definition.example}”</i>
-                  </p>
+          ) : definition ? (
+            <>
+              <h4 style={{ marginBottom: "0.5rem" }}>
+                {definition.word}{" "}
+                {definition.part && (
+                  <span style={{ color: "#aaa", fontSize: "0.9rem" }}>
+                    ({definition.part})
+                  </span>
                 )}
-              </>
-            )
-          )}
+              </h4>
+
+              <p style={{ color: "#ddd" }}>{definition.definition}</p>
+
+              {definition.example && (
+                <p style={{ marginTop: "0.5rem", color: "#888" }}>
+                  <i>“{definition.example}”</i>
+                </p>
+              )}
+            </>
+          ) : null}
         </div>
       )}
     </div>
