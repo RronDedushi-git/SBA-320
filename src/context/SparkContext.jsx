@@ -19,6 +19,9 @@ function sparkReducer(state, action) {
     case "SET_LOADING":
       return { ...state, loading: action.payload };
 
+    case "CLEAR_ALL":
+      return { ...state, word: "", rhymes: [] };
+
     default:
       return state;
   }
@@ -28,12 +31,11 @@ export function SparkProvider({ children }) {
   const [state, dispatch] = useReducer(sparkReducer, initialState);
 
   async function fetchRhymes(word) {
-    try {
-      dispatch({ type: "SET_LOADING", payload: true });
+    dispatch({ type: "SET_LOADING", payload: true });
 
+    try {
       const res = await fetch(`https://api.datamuse.com/words?rel_rhy=${word}`);
       const data = await res.json();
-
       dispatch({ type: "SET_RHYMES", payload: data });
     } catch (err) {
       console.error("Error fetching rhymes:", err);
@@ -43,12 +45,11 @@ export function SparkProvider({ children }) {
   }
 
   async function fetchRelated(word) {
-    try {
-      dispatch({ type: "SET_LOADING", payload: true });
+    dispatch({ type: "SET_LOADING", payload: true });
 
+    try {
       const res = await fetch(`https://api.datamuse.com/words?ml=${word}`);
       const data = await res.json();
-
       dispatch({ type: "SET_RHYMES", payload: data });
     } catch (err) {
       console.error("Error fetching related words:", err);
@@ -57,16 +58,24 @@ export function SparkProvider({ children }) {
     }
   }
 
-  async function fetchWords(word, mode = "rhyme") {
-    if (mode === "related") {
-      return fetchRelated(word);
-    }
-    return fetchRhymes(word);
+  function fetchWords(word, mode) {
+    return mode === "related" ? fetchRelated(word) : fetchRhymes(word);
+  }
+
+  function clearAll() {
+    dispatch({ type: "CLEAR_ALL" });
   }
 
   return (
     <SparkContext.Provider
-      value={{ state, dispatch, fetchRhymes, fetchRelated, fetchWords }}
+      value={{
+        state,
+        dispatch,
+        fetchRhymes,
+        fetchRelated,
+        fetchWords,
+        clearAll,
+      }}
     >
       {children}
     </SparkContext.Provider>

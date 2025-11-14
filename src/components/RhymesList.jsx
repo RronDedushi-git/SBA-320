@@ -11,7 +11,7 @@ function shuffle(arr) {
 }
 
 export default function RhymesList() {
-  const { state, fetchWords } = useContext(SparkContext);
+  const { state, fetchWords, clearAll } = useContext(SparkContext);
   const { rhymes, word, loading } = state;
 
   const [mode, setMode] = useState("rhyme");
@@ -33,23 +33,17 @@ export default function RhymesList() {
     setDefinition(null);
     setLoadingDef(true);
 
-    if (!isValidDictionaryWord(w)) {
-      setDefinition({
-        word: w,
-        part: "",
-        definition: "No standard dictionary definition found.",
-        example: "",
-      });
-
-      if (defRef.current) {
-        defRef.current.scrollIntoView({ behavior: "smooth" });
+    try {
+      if (!isValidDictionaryWord(w)) {
+        setDefinition({
+          word: w,
+          part: "",
+          definition: "No standard dictionary definition found.",
+          example: "",
+        });
+        return;
       }
 
-      setLoadingDef(false);
-      return;
-    }
-
-    try {
       const res = await fetch(
         `https://api.dictionaryapi.dev/api/v2/entries/en/${w}`
       );
@@ -63,27 +57,26 @@ export default function RhymesList() {
         setDefinition({
           word: entry.word,
           part: meaning?.partOfSpeech || "",
-          definition: def?.definition || "No dictionary definition found.",
+          definition: def?.definition || "No definition available.",
           example: def?.example || "",
         });
       } else {
         setDefinition({
           word: w,
           part: "",
-          definition: "No dictionary definition found.",
+          definition: "No standard dictionary definition found.",
           example: "",
         });
       }
-    } catch {
+    } catch (err) {
       setDefinition({
         word: w,
-        definition: "No dictionary definition found.",
+        definition: "No standard dictionary definition found.",
         example: "",
         part: "",
       });
     } finally {
       setLoadingDef(false);
-
       if (defRef.current) {
         defRef.current.scrollIntoView({ behavior: "smooth" });
       }
@@ -108,21 +101,6 @@ export default function RhymesList() {
         }}
       >
         Loading…
-      </p>
-    );
-  }
-
-  if (rhymes.length === 0) {
-    return (
-      <p
-        style={{
-          textAlign: "center",
-          marginTop: "2rem",
-          color: "#aaa",
-          fontFamily: "var(--font-main)",
-        }}
-      >
-        No results yet. Try a different word.
       </p>
     );
   }
@@ -215,6 +193,20 @@ export default function RhymesList() {
         >
           Show More +20
         </button>
+
+        <button
+          onClick={clearAll}
+          style={{
+            background: "none",
+            border: "1px solid #fff",
+            color: "#fff",
+            padding: "6px 12px",
+            cursor: "pointer",
+            fontFamily: "var(--font-main)",
+          }}
+        >
+          Clear
+        </button>
       </div>
 
       {selectedWord && (
@@ -232,7 +224,6 @@ export default function RhymesList() {
             borderRadius: "6px",
             textAlign: "left",
             color: "#eee",
-            boxShadow: "0px 0px 12px rgba(0,0,0,0.4)",
           }}
         >
           {loadingDef ? (
