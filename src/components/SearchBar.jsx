@@ -1,10 +1,19 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
+import { SparkContext } from "../context/SparkContext";
 
 export default function SearchBar() {
   const [input, setInput] = useState("");
+  const { dispatch } = useContext(SparkContext);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (input.trim() === "") return;
+
+    dispatch({ type: "SET_WORD", payload: input.trim() });
+  }
 
   return (
-    <div style={{ marginTop: "2rem" }}>
+    <form onSubmit={handleSubmit} style={{ marginTop: "2rem" }}>
       <input
         type="text"
         placeholder="Enter a word..."
@@ -21,6 +30,7 @@ export default function SearchBar() {
       />
 
       <button
+        type="submit"
         style={{
           marginLeft: "0.5rem",
           padding: "0.6rem 1rem",
@@ -33,6 +43,6 @@ export default function SearchBar() {
       >
         Inspire Me
       </button>
-    </div>
+    </form>
   );
 }
