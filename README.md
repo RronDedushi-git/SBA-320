@@ -91,4 +91,6 @@ Dictionary requests are only made for valid English words.
 
 ## Live Site
 
+https://sparkwordsapp.netlify.app/
+
 ---
