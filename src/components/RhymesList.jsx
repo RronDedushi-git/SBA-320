@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState, useRef } from "react";
+import { useContext, useEffect, useState } from "react";
 import { SparkContext } from "../context/SparkContext";
 
 function shuffle(arr) {
@@ -11,18 +11,17 @@ function shuffle(arr) {
 }
 
 export default function RhymesList() {
-  const { state, fetchWords, clearAll } = useContext(SparkContext);
-  const { rhymes, word, loading } = state;
+  const { state, fetchWords, dispatch } = useContext(SparkContext);
+  const { rhymes, word } = state;
 
   const [mode, setMode] = useState("rhyme");
   const [count, setCount] = useState(40);
   const [visible, setVisible] = useState([]);
 
+  // meaning state
   const [selectedWord, setSelectedWord] = useState("");
   const [definition, setDefinition] = useState(null);
   const [loadingDef, setLoadingDef] = useState(false);
-
-  const defRef = useRef(null);
 
   function isValidDictionaryWord(w) {
     return /^[a-zA-Z]+$/.test(w);
@@ -33,17 +32,18 @@ export default function RhymesList() {
     setDefinition(null);
     setLoadingDef(true);
 
-    try {
-      if (!isValidDictionaryWord(w)) {
-        setDefinition({
-          word: w,
-          part: "",
-          definition: "No standard dictionary definition found.",
-          example: "",
-        });
-        return;
-      }
+    if (!isValidDictionaryWord(w)) {
+      setDefinition({
+        word: w,
+        part: "",
+        definition: "No standard dictionary definition found.",
+        example: "",
+      });
+      setLoadingDef(false);
+      return;
+    }
 
+    try {
       const res = await fetch(
         `https://api.dictionaryapi.dev/api/v2/entries/en/${w}`
       );
@@ -57,7 +57,7 @@ export default function RhymesList() {
         setDefinition({
           word: entry.word,
           part: meaning?.partOfSpeech || "",
-          definition: def?.definition || "No definition available.",
+          definition: def?.definition || "No dictionary definition found.",
           example: def?.example || "",
         });
       } else {
@@ -77,52 +77,29 @@ export default function RhymesList() {
       });
     } finally {
       setLoadingDef(false);
-      if (defRef.current) {
-        defRef.current.scrollIntoView({ behavior: "smooth" });
-      }
     }
   }
 
   useEffect(() => {
-    if (rhymes.length === 0) return;
+    if (!rhymes || rhymes.length === 0) {
+      setVisible([]);
+      return;
+    }
     setVisible(shuffle(rhymes).slice(0, count));
   }, [rhymes, count]);
 
   if (!word) return null;
 
-  if (loading) {
-    return (
-      <p
-        style={{
-          textAlign: "center",
-          marginTop: "2rem",
-          color: "#aaa",
-          fontFamily: "var(--font-main)",
-        }}
-      >
-        Loading…
-      </p>
-    );
-  }
-
   return (
-    <div style={{ textAlign: "center", marginTop: "2rem" }}>
-      <h3 style={{ fontFamily: "var(--font-logo)", marginBottom: "1rem" }}>
+    <div style={{ textAlign: "center" }}>
+      <h3 style={{ fontFamily: "var(--font-logo)" }}>
         {mode === "rhyme"
           ? `Rhymes with “${word}”`
           : `Words related to “${word}”`}
       </h3>
 
-      <ul
-        style={{
-          listStyle: "none",
-          padding: 0,
-          columns: 3,
-          columnGap: "20px",
-          maxWidth: "700px",
-          margin: "0 auto",
-        }}
-      >
+      {/* 3-column list is handled by global ul CSS */}
+      <ul style={{ listStyle: "none", padding: 0 }}>
         {visible.map((item, i) => (
           <li
             key={`${item.word}-${i}`}
@@ -130,8 +107,8 @@ export default function RhymesList() {
             style={{
               margin: "4px 0",
               cursor: "pointer",
-              textDecoration: "underline",
               transition: "0.2s",
+              textDecoration: "underline",
             }}
           >
             {item.word}
@@ -139,20 +116,25 @@ export default function RhymesList() {
         ))}
       </ul>
 
+      {/* BUTTONS */}
       <div
         style={{
           marginTop: "1.2rem",
           display: "flex",
           gap: 8,
           justifyContent: "center",
+          flexWrap: "wrap",
+          fontFamily: "var(--font-main)",
         }}
       >
         <button
           onClick={() => {
             const newMode = mode === "rhyme" ? "related" : "rhyme";
             setMode(newMode);
-            fetchWords(word, newMode);
             setCount(40);
+            setSelectedWord("");
+            setDefinition(null);
+            fetchWords(word, newMode);
           }}
           style={{
             background: "none",
@@ -160,7 +142,6 @@ export default function RhymesList() {
             color: "#fff",
             padding: "6px 12px",
             cursor: "pointer",
-            fontFamily: "var(--font-main)",
           }}
         >
           {mode === "rhyme" ? "Show Related Words" : "Show Rhymes"}
@@ -174,7 +155,6 @@ export default function RhymesList() {
             color: "#fff",
             padding: "6px 12px",
             cursor: "pointer",
-            fontFamily: "var(--font-main)",
           }}
         >
           Refresh 🔁
@@ -188,76 +168,71 @@ export default function RhymesList() {
             color: "#fff",
             padding: "6px 12px",
             cursor: "pointer",
-            fontFamily: "var(--font-main)",
           }}
         >
           Show More +20
         </button>
 
+        {/* NEW: CLEAR BUTTON (OG + your new feature) */}
         <button
-          onClick={clearAll}
+          onClick={() => {
+            // local state reset
+            setSelectedWord("");
+            setDefinition(null);
+            setVisible([]);
+            setCount(40);
+            setMode("rhyme");
+
+            // global state reset
+            dispatch({ type: "SET_WORD", payload: "" });
+            dispatch({ type: "SET_RHYMES", payload: [] });
+          }}
           style={{
             background: "none",
             border: "1px solid #fff",
             color: "#fff",
             padding: "6px 12px",
             cursor: "pointer",
-            fontFamily: "var(--font-main)",
           }}
         >
           Clear
         </button>
       </div>
 
+      {/* DEFINITION BOX AT THE BOTTOM (OG behavior) */}
       {selectedWord && (
         <div
-          ref={defRef}
           style={{
             marginTop: "2rem",
-            padding: "1.2rem",
-            border: "1px solid #444",
-            width: "75%",
-            maxWidth: "900px",
+            padding: "1rem",
+            border: "1px solid #333",
+            width: "60%",
             marginLeft: "auto",
             marginRight: "auto",
-            background: "#111",
-            borderRadius: "6px",
             textAlign: "left",
-            color: "#eee",
+            background: "#1a1a1a",
+            borderRadius: "6px",
+            fontFamily: "var(--font-main)",
           }}
         >
           {loadingDef ? (
             <p>Loading meaning...</p>
           ) : definition ? (
             <>
-              <h4 style={{ marginBottom: "0.5rem", fontSize: "1.1rem" }}>
+              <h4 style={{ marginBottom: "0.5rem" }}>
                 {definition.word}{" "}
                 {definition.part && (
-                  <span
-                    style={{
-                      color: "#aaa",
-                      fontSize: "0.9rem",
-                      marginLeft: "4px",
-                    }}
-                  >
+                  <span style={{ color: "#aaa", fontSize: "0.9rem" }}>
                     ({definition.part})
                   </span>
                 )}
               </h4>
 
-              <p style={{ color: "#ddd", lineHeight: "1.5" }}>
-                {definition.definition}
-              </p>
+              <p style={{ color: "#ddd" }}>{definition.definition}</p>
 
               {definition.example && (
-                <p
-                  style={{
-                    marginTop: "0.5rem",
-                    color: "#888",
-                    fontStyle: "italic",
-                  }}
-                >
-                  “{definition.example}”
+                <p style={{ marginTop: "0.5rem", color: "#888" }}>
+                  <i>“{definition.example}”</i>
                 </p>
               )}
             </>

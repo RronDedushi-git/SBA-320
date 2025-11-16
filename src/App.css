@@ -1,5 +1,4 @@
-/* Google Fonts */
-@import url("https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Michroma&family=Special+Gothic+Expanded+One&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Michroma&family=Special+Gothic+Expanded+One&display=swap");
 
 :root {
   --font-main: "Lato", sans-serif;
@@ -12,22 +11,16 @@
   --color-accent: gold;
 }
 
-body,
-html {
-  margin: 0;
-  padding: 0;
+body {
+  font-family: var(--font-main);
   background-color: var(--color-bg);
   color: var(--color-text);
-  font-family: var(--font-main);
+  margin: 0;
+  padding: 0;
 }
 
-.App {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
+button:hover {
+  opacity: 0.8;
 }
 
 ul {
@@ -35,5 +28,4 @@ ul {
   column-gap: 20px;
   max-width: 700px;
   margin: 0 auto;
-  padding: 0;
 }

@@ -5,78 +5,48 @@ export const SparkContext = createContext();
 const initialState = {
   word: "",
   rhymes: [],
-  loading: false,
 };
 
-function sparkReducer(state, action) {
+function reducer(state, action) {
   switch (action.type) {
     case "SET_WORD":
       return { ...state, word: action.payload };
-
     case "SET_RHYMES":
       return { ...state, rhymes: action.payload };
-
-    case "SET_LOADING":
-      return { ...state, loading: action.payload };
-
-    case "CLEAR_ALL":
-      return { ...state, word: "", rhymes: [] };
-
     default:
       return state;
   }
 }
 
 export function SparkProvider({ children }) {
-  const [state, dispatch] = useReducer(sparkReducer, initialState);
+  const [state, dispatch] = useReducer(reducer, initialState);
 
-  async function fetchRhymes(word) {
-    dispatch({ type: "SET_LOADING", payload: true });
-
+  async function fetchWords(word, type = "rhyme") {
     try {
-      const res = await fetch(`https://api.datamuse.com/words?rel_rhy=${word}`);
+      if (!word) return;
+
+      const endpoint =
+        type === "rhyme"
+          ? `https://api.datamuse.com/words?rel_rhy=${encodeURIComponent(
+              word
+            )}&max=300`
+          : `https://api.datamuse.com/words?ml=${encodeURIComponent(
+              word
+            )}&max=300`;
+
+      const res = await fetch(endpoint);
       const data = await res.json();
+
+      // save to global state
+      dispatch({ type: "SET_WORD", payload: word });
       dispatch({ type: "SET_RHYMES", payload: data });
     } catch (err) {
-      console.error("Error fetching rhymes:", err);
-    } finally {
-      dispatch({ type: "SET_LOADING", payload: false });
+      console.error("Error fetching words:", err);
     }
-  }
-
-  async function fetchRelated(word) {
-    dispatch({ type: "SET_LOADING", payload: true });
-
-    try {
-      const res = await fetch(`https://api.datamuse.com/words?ml=${word}`);
-      const data = await res.json();
-      dispatch({ type: "SET_RHYMES", payload: data });
-    } catch (err) {
-      console.error("Error fetching related words:", err);
-    } finally {
-      dispatch({ type: "SET_LOADING", payload: false });
-    }
-  }
-
-  function fetchWords(word, mode) {
-    return mode === "related" ? fetchRelated(word) : fetchRhymes(word);
-  }
-
-  function clearAll() {
-    dispatch({ type: "CLEAR_ALL" });
   }
 
   return (
-    <SparkContext.Provider
-      value={{
-        state,
-        dispatch,
-        fetchRhymes,
-        fetchRelated,
-        fetchWords,
-        clearAll,
-      }}
-    >
+    <SparkContext.Provider value={{ state, dispatch, fetchWords }}>
       {children}
     </SparkContext.Provider>
   );

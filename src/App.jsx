@@ -1,14 +1,24 @@
-import "./App.css";
 import SearchBar from "./components/SearchBar";
 import RhymesList from "./components/RhymesList";
+import "./App.css";
 
 function App() {
   return (
-    <div className="App">
+    <div
+      className="App"
+      style={{
+        minHeight: "100vh",
+        backgroundColor: "var(--color-bg)",
+        color: "var(--color-text)",
+        textAlign: "center",
+        paddingTop: "3rem",
+      }}
+    >
       <h1
         style={{
           fontFamily: "var(--font-logo)",
-          letterSpacing: "1px",
+          letterSpacing: "2px",
+          marginBottom: "0.5rem",
         }}
       >
         SPARK <span style={{ color: "var(--color-accent)" }}>⚡</span>
@@ -17,9 +27,9 @@ function App() {
       <p
         style={{
           fontFamily: "var(--font-alt)",
-          color: "var(--color-subtext)",
-          marginTop: "0.5rem",
           fontSize: "0.9rem",
+          color: "var(--color-subtext)",
+          marginBottom: "1.5rem",
         }}
       >
         Find rhymes & related words to ignite your creativity.
